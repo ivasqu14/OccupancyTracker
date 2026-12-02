@@ -30,13 +30,6 @@ GROUP BY l.LocationID, l.LocationName, l.MaxCapacity;
 
 GO
 
-<<<<<<< HEAD
-SELECT * FROM CurrentOccupancy;
-
-SELECT * FROM Locations;
-SELECT * FROM Visits;
-=======
-
 GO
 
 CREATE VIEW DailyTrends AS
@@ -154,4 +147,3 @@ FROM CurrentOccupancy;
 
 GO
 
->>>>>>> 8560e7e (Add occupancy tracking and analytics)
