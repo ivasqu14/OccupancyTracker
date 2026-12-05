@@ -1,14 +1,18 @@
 {
-  "name": "inst347-counter-api",
+  "name": "spottrack-api",
   "version": "1.0.0",
-  "description": "INST347 starter - Azure Functions API",
+  "description": "SpotTrack Azure Functions API",
   "main": "src/functions/*.js",
   "private": true,
   "scripts": {
     "start": "func start"
   },
+  "engines": {
+    "node": ">=22"
+  },
   "dependencies": {
     "@azure/cosmos": "^4.10.1",
-    "@azure/functions": "^4.16.5"
+    "@azure/functions": "^4.16.5",
+    "@azure/storage-blob": "^12.34.0"
   }
 }

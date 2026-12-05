@@ -1,7 +1,7 @@
 {
-  "name": "inst347-counter-frontend",
+  "name": "spottrack-frontend",
   "version": "1.0.0",
-  "description": "INST347 starter - website (served by App Service)",
+  "description": "SpotTrack website and same-origin API proxy",
   "main": "server.js",
   "private": true,
   "scripts": {

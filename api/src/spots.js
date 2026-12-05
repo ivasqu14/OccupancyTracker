@@ -1,0 +1,50 @@
+const { HttpError } = require("./auth");
+
+async function getSpot(spots, spotId) {
+  const id = typeof spotId === "string" ? spotId.trim() : "";
+  if (!id || id.length > 100) throw new HttpError(400, "A valid spotId is required.");
+  let resource;
+  try {
+    ({ resource } = await spots.item(id, id).read());
+  } catch (error) {
+    if (error.code === 404 || error.statusCode === 404) {
+      throw new HttpError(404, "Spot not found. Check the QR code or ask a manager to create this Spot.");
+    }
+    throw error;
+  }
+  if (!resource) throw new HttpError(404, "Spot not found. Check the QR code or ask a manager to create this Spot.");
+  return resource;
+}
+
+async function getOccupancy(visits, spotId) {
+  const { resources } = await visits.items.query({
+    query: "SELECT VALUE COUNT(1) FROM c WHERE c.spotId = @spotId AND IS_NULL(c.checkedOutAt)",
+    parameters: [{ name: "@spotId", value: spotId }],
+  }, { partitionKey: spotId }).fetchAll();
+  return Number(resources[0] || 0);
+}
+
+async function findActiveVisit(visits, spotId, visitorKey) {
+  const { resources } = await visits.items.query({
+    query: "SELECT TOP 1 * FROM c WHERE c.spotId = @spotId AND c.visitorKey = @visitorKey AND IS_NULL(c.checkedOutAt)",
+    parameters: [
+      { name: "@spotId", value: spotId },
+      { name: "@visitorKey", value: visitorKey },
+    ],
+  }, { partitionKey: spotId }).fetchAll();
+  return resources[0] || null;
+}
+
+async function getSpotSummary(spots, visits, spotId) {
+  const spot = await getSpot(spots, spotId);
+  const currentOccupancy = await getOccupancy(visits, spot.id);
+  return {
+    id: spot.id,
+    name: spot.name,
+    capacity: spot.capacity,
+    currentOccupancy,
+    occupancyPercent: spot.capacity > 0 ? Math.round(currentOccupancy / spot.capacity * 100) : 0,
+  };
+}
+
+module.exports = { getSpot, getOccupancy, findActiveVisit, getSpotSummary };
