@@ -1,55 +1,47 @@
-# INST347 Team Counter (starter)
+# spotTrack
 
-Version 1 of your team project: a website with one button. Each click adds 1 to a count stored in Cosmos DB. It's tiny on purpose. The point is the pipeline around it: push to GitHub and both apps deploy themselves.
+Azure-hosted occupancy tracker prototype. This repository has separate `frontend/` and `api/` deployment roots for GitHub Actions. The counter API that came from the professor's starter has been replaced with SpotTrack Functions. The lecture 8 social project was used as a reference for login and post/photo flows.
 
-Later you replace this code with your real project. The repo, resources, settings and pipeline stay.
+## Deploy through GitHub Actions
 
-## What's in the repo
+Deploy the two folders as separate applications:
 
+- **Azure Web App:** deploy `frontend/` using Node.js 22. Set `SPOTTRACK_API_BASE` to the Function App URL ending in `/api` (the supplied API URL is currently the default).
+- **Azure Function App:** deploy `api/` using Node.js 22, installing dependencies from `api/package-lock.json`.
+
+Configure the Function App settings listed in [api/README.md](api/README.md). Add the exact public HTTPS Web App origin to the Function App's CORS allowed origins (for example, `https://your-site.azurewebsites.net`, no path or trailing slash). Keep the Web App HTTPS-only. The browser calls same-origin `/api/...` routes and the Web App's Node server proxies them to the Functions App, so browser CORS does not block those requests.
+
+## Cosmos DB
+
+Set `CosmosDBConnection` in the Function App. On first request, the API creates database `spottrack` and containers `users`, `spots`, `visits`, and `posts` with the partition keys documented in [the Function contract](docs/backend-function-contract.md).
+
+## Photo storage
+
+Yes, user photos need Blob Storage. Set `StorageConnection` in the Function App. The API creates an `images` container with blob-level anonymous read access when the first photo is uploaded. For Azure accounts that block public blob access, create the container and enable anonymous blob reads at the storage-account level first. The prototype returns public image URLs, so only upload photos intended to be public; use private blobs and SAS URLs if posts need access control.
+
+## Create locations and QR codes
+
+Before a QR code can be used, create its spot record. Set the Function App base URL and admin key in your shell, then send a POST directly to the Function App (do not put the admin key in the website or repository):
+
+```sh
+export SPOTTRACK_API_BASE="https://<function-app>.azurewebsites.net/api"
+export ADMIN_API_KEY="<the same secret configured in Azure>"
+
+curl -X POST "$SPOTTRACK_API_BASE/createSpot" \
+  -H "Content-Type: application/json" \
+  -H "x-admin-key: $ADMIN_API_KEY" \
+  -d '{"id":"campus-gym","name":"Campus Gym","capacity":80}'
 ```
-frontend/            the website (Azure App Service)
-  index.html         the page: shows the count, has the "Add 1" button
-  server.js          tiny Node web server: sends index.html, and /config
-  package.json       "npm start" runs server.js
-api/                 the API (Azure Functions, Node.js)
-  src/functions/
-    getCount.js      GET  /api/getCount -> { count, apiVersion }
-    addOne.js        POST /api/addOne   -> adds 1, returns { count, apiVersion }
-  src/db.js          connects to Cosmos DB (creates the database and container if missing)
-  src/version.js     API_VERSION: change it to see an API deploy go live
-  host.json, package.json, package-lock.json
-  local.settings.example.json   copy to local.settings.json to run locally (never commit it)
-.gitignore           keeps node_modules and local.settings.json out of GitHub
+
+Generate a QR code pointing to the HTTPS Web App:
+
+```text
+https://your-site.azurewebsites.net/?spotId=campus-gym
 ```
 
-## How the pieces connect
+Full request and response shapes, security notes, and the function list are in [docs/backend-function-contract.md](docs/backend-function-contract.md).
 
-```
-Browser --> Web App (frontend/) --/config--> API_BASE setting
-Browser --> Function App (api/) --CosmosDBConnection setting--> Cosmos DB
-```
+## Folder-specific instructions
 
-| Where | Setting | Value |
-|---|---|---|
-| Web App | `API_BASE` (app setting) | Your Function App's address ending in `/api`, for example `https://YOUR-FUNCTION-APP.azurewebsites.net/api` |
-| Function App | `CosmosDBConnection` (app setting) | The Cosmos DB account's primary connection string (a secret) |
-| Function App | CORS | Your Web App's address, so the browser may call the API |
-
-Settings live in Azure, not in the code. The connection string is a secret: never put it in a file you commit.
-
-The database `counterdb`, the container `counts` (partition key `/id`) and the document `clicks` are created on the first request. Keep these names as they are.
-
-## Run it on your laptop (optional)
-
-You don't need this for class. GitHub Actions builds and deploys for you.
-
-- Website: `cd frontend` and then `npm start`. It runs on http://localhost:8080. Set `API_BASE` first to point it at an API.
-- API: needs Azure Functions Core Tools. Copy `local.settings.example.json` to `local.settings.json`, paste your connection string into it, then run `cd api`, `npm install` and `npm start`.
-
-## Our team
-
-<!-- Replace with your names, roles and links to your live site and API -->
-- Team members:
-- Azure host (owns the resource group):
-- Live website:
-- API:
+- [Frontend deployment and local run](frontend/README.md)
+- [Functions setup and local run](api/README.md)

@@ -1,6 +1,6 @@
 # spotTrack Front End
 
-This folder is the deployment root for the HTTPS Node Web App. It contains the landing page, login/register form, QR spot view, join/leave controls, photo/message review UI, and same-origin API proxy.
+This folder is the deployment root for the HTTPS Node Web App. It contains the landing page, login/register form, authenticated dashboard with past visits and owned Spots, QR spot view, join/leave controls, photo/message review UI, and same-origin API proxy.
 
 ## GitHub deployment
 
@@ -14,4 +14,4 @@ With Node.js 22 or newer, run `npm start` (or `node server.js`) in this folder, 
 
 ## QR URL
 
-Use `https://<web-app-host>/?spotId=<stable-id>` and optionally `&spotName=<display-name>`. A spot must first be created through `/api/createSpot`; the URL name is only a loading fallback.
+Use `https://<web-app-host>/?spotId=<stable-id>` and optionally `&spotName=<display-name>`. User-created Spots get a permanent QR PNG in Blob Storage. Set `SPOTTRACK_WEB_BASE_URL` on the Function App to the production HTTPS website origin before users create Spots. The dashboard history is read-only; returning to a Spot requires scanning its QR code.

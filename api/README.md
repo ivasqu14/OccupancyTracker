@@ -5,7 +5,9 @@ Node.js 22 Azure Functions API for the SpotTrack front end. Deploy this folder t
 ## Functions
 
 - `GET /api/getSpot?spotId=<id>`: spot details and current occupancy.
-- `POST /api/createSpot`: create/update a spot. Requires `x-admin-key`.
+- `POST /api/createSpot`: signed-in users create their own Spot; administrators can still create Spots with `x-admin-key`. Generates and stores its permanent QR image.
+- `POST /api/deleteSpot`: delete a Spot you created and its QR image.
+- `GET /api/getDashboard`: signed-in user's visit history and owned Spots.
 - `POST /api/joinSpot`: check in a user (bearer token) or guest UUID.
 - `POST /api/leaveSpot`: check out by visit ID.
 - `POST /api/register`: create an account.
@@ -20,14 +22,14 @@ See [`../docs/backend-function-contract.md`](../docs/backend-function-contract.m
 
 Configure these in Azure Function App settings (or in a private local `local.settings.json` for development):
 
-- `AzureWebJobsStorage`
-- `FUNCTIONS_WORKER_RUNTIME=node`
+- `AzureWebJobsStorage` (the Functions host storage connection; on Flex Consumption, keep the platform-provided deployment storage setting and don't add the invalid `FUNCTIONS_WORKER_RUNTIME` app setting)
 - `CosmosDBConnection`
 - `StorageConnection`
+- `SPOTTRACK_WEB_BASE_URL` (the deployed website origin, HTTPS, no trailing slash)
 - `JWT_SECRET` (random, at least 32 characters)
 - `ADMIN_API_KEY` (random, at least 32 characters)
 
-The code creates database `spottrack` and its four containers the first time they are needed. Configure the `images` Blob Storage container for anonymous blob reads if the project will display public photo URLs. See the contract doc for the tradeoff and CORS/HTTPS setup.
+The code creates database `spottrack` and its containers the first time they are needed. `images` holds public review photos and `spot-qrs` holds public QR PNGs. Only people with a Spot's QR image URL can retrieve that image, but its generated contents route to that Spot. The container must allow Blob anonymous access, as must the storage account. Set `SPOTTRACK_WEB_BASE_URL` so generated QR codes encode the correct production site URL.
 
 ## Local development
 
