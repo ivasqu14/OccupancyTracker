@@ -2,7 +2,9 @@ const crypto = require("crypto");
 const { BlobServiceClient } = require("@azure/storage-blob");
 
 const CONTAINER_NAME = "images";
+const QR_CONTAINER_NAME = "spot-qrs";
 let containerPromise;
+let qrContainerPromise;
 
 async function getImagesContainer() {
   if (!containerPromise) {
@@ -38,4 +40,42 @@ async function isOurImageUrl(url) {
   return url.startsWith(`${container.url}/`);
 }
 
-module.exports = { getImagesContainer, uploadImage, isOurImageUrl };
+async function uploadSpotQr(spotId, bytes) {
+  if (!qrContainerPromise) {
+    qrContainerPromise = (async () => {
+      const connectionString = process.env.StorageConnection;
+      if (!connectionString) throw new Error("StorageConnection app setting is missing.");
+      const service = BlobServiceClient.fromConnectionString(connectionString);
+      const container = service.getContainerClient(QR_CONTAINER_NAME);
+      await container.createIfNotExists({ access: "blob" });
+      return container;
+    })().catch((error) => {
+      qrContainerPromise = null;
+      throw error;
+    });
+  }
+  const container = await qrContainerPromise;
+  const blob = container.getBlockBlobClient(`spot-${spotId}.png`);
+  await blob.uploadData(bytes, { blobHTTPHeaders: { blobContentType: "image/png", blobCacheControl: "public, max-age=31536000, immutable" } });
+  return blob.url;
+}
+
+async function deleteSpotQr(spotId) {
+  if (!qrContainerPromise) {
+    qrContainerPromise = (async () => {
+      const connectionString = process.env.StorageConnection;
+      if (!connectionString) throw new Error("StorageConnection app setting is missing.");
+      const service = BlobServiceClient.fromConnectionString(connectionString);
+      const container = service.getContainerClient(QR_CONTAINER_NAME);
+      await container.createIfNotExists({ access: "blob" });
+      return container;
+    })().catch((error) => {
+      qrContainerPromise = null;
+      throw error;
+    });
+  }
+  const container = await qrContainerPromise;
+  await container.getBlockBlobClient(`spot-${spotId}.png`).deleteIfExists();
+}
+
+module.exports = { getImagesContainer, uploadImage, isOurImageUrl, uploadSpotQr, deleteSpotQr };

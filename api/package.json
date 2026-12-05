@@ -13,6 +13,7 @@
   "dependencies": {
     "@azure/cosmos": "^4.10.1",
     "@azure/functions": "^4.16.5",
-    "@azure/storage-blob": "^12.34.0"
+    "@azure/storage-blob": "^12.34.0",
+    "qrcode": "^1.5.4"
   }
 }

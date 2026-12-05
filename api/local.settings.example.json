@@ -5,6 +5,7 @@
     "FUNCTIONS_WORKER_RUNTIME": "node",
     "CosmosDBConnection": "<cosmos-db-connection-string>",
     "StorageConnection": "<photo-storage-connection-string>",
+    "SPOTTRACK_WEB_BASE_URL": "https://<web-app-host>",
     "JWT_SECRET": "<random-secret-at-least-32-characters>",
     "ADMIN_API_KEY": "<random-admin-secret-at-least-32-characters>"
   }
