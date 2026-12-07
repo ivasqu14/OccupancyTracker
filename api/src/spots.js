@@ -47,4 +47,21 @@ async function getSpotSummary(spots, visits, spotId) {
   };
 }
 
-module.exports = { getSpot, getOccupancy, findActiveVisit, getSpotSummary };
+async function getSpotVisits(visits, spotId) {
+  const id = typeof spotId === "string" ? spotId.trim() : "";
+  if (!id || id.length > 100) throw new HttpError(400, "A valid spotId is required.");
+  const { resources } = await visits.items
+    .query({
+      query: `SELECT c.id, c.spotId, c.checkedInAt, c.checkedOutAt
+              FROM c
+              WHERE c.spotId = @spotId
+                AND IS_DEFINED(c.checkedOutAt)
+                AND NOT IS_NULL(c.checkedOutAt)
+              ORDER BY c.checkedInAt DESC`,
+      parameters: [{ name: "@spotId", value: id }],
+    })
+    .fetchAll();
+  return resources;
+}
+
+module.exports = { getSpot, getOccupancy, findActiveVisit, getSpotSummary, getSpotVisits };
