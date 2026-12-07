@@ -2,7 +2,7 @@ const { app } = require("@azure/functions");
 const { getContainers } = require("../db");
 const { response, errorResponse } = require("../auth");
 const { getSpot, getSpotVisits } = require("../spots");
-const { getVisitDay } = require("../averagesHelper");
+const { getVisitDay } = require("../averagesHelpers");
 
 app.http("getVisits", {
   methods: ["GET"],
