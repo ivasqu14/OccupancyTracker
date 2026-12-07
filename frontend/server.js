@@ -28,6 +28,7 @@ const apiMethods = {
   uploadImage: "POST",
   getDashboard: "GET",
   deleteSpot: "POST",
+  getVisits: "GET",
 };
 
 http
