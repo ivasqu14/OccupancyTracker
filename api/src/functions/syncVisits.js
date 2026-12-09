@@ -1,5 +1,6 @@
 const { app } = require("@azure/functions");
 const { sql, getSqlPool } = require("../sql");
+const { getContainers } = require("../db");
 
 app.cosmosDB("syncVisits", {
     connection: "CosmosDBConnection",
@@ -17,7 +18,7 @@ app.cosmosDB("syncVisits", {
                 throw new Error("Visit is missing required fields");
             }
 
-            const location = await pool.request()
+            let location = await pool.request()
                 .input("SpotId", sql.VarChar(100), visit.spotId)
                 .query(`
                     SELECT LocationID
@@ -25,9 +26,44 @@ app.cosmosDB("syncVisits", {
                     WHERE CosmosSpotID = @SpotId
                 `);
 
-            if (location.recordset.length !== 1) {
-                throw new Error("Spot not mapped in SQL: " + visit.spotId);
-            }
+            if (location.recordset.length === 0) {
+    const { spots } = await getContainers();
+
+    const { resource: spot } = await spots.item(
+        visit.spotId,
+        visit.spotId
+    ).read();
+
+    if (!spot || !spot.name || !Number.isInteger(spot.capacity)) {
+        throw new Error("Invalid or missing spot: " + visit.spotId);
+    }
+
+    await pool.request()
+        .input("SpotId", sql.VarChar(100), spot.id)
+        .input("Name", sql.VarChar(100), spot.name)
+        .input("Capacity", sql.Int, spot.capacity)
+        .query(`
+            INSERT INTO Locations
+            (LocationName, MaxCapacity, CosmosSpotID)
+            SELECT @Name, @Capacity, @SpotId
+            WHERE NOT EXISTS (
+                SELECT 1 FROM Locations WITH (UPDLOCK, HOLDLOCK)
+                WHERE CosmosSpotID = @SpotId
+            )
+        `);
+
+    location = await pool.request()
+        .input("SpotId", sql.VarChar(100), visit.spotId)
+        .query(`
+            SELECT LocationID
+            FROM Locations
+            WHERE CosmosSpotID = @SpotId
+        `);
+}
+
+if (location.recordset.length !== 1) {
+    throw new Error("Spot mapping failed: " + visit.spotId);
+}
 
             const locationId = location.recordset[0].LocationID;
             const checkIn = new Date(visit.checkedInAt);
