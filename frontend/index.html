@@ -52,14 +52,17 @@
   </main>
   <main id="spotView" class="view spot-view" hidden>
     <header class="topbar shell"><a class="brand" href="#home" aria-label="spotTrack home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span><b>spot</b>Track</span></a><div class="logged-row"><span id="spotUserLabel" class="logged-badge"></span><a id="spotAuthLink" class="button button-outline" href="#login">Sign in</a><a id="spotDashboardLink" class="button button-outline hidden" href="#dashboard">Dashboard</a><button id="logoutButton" class="plain-button hidden" type="button">Log out</button></div></header>
-    <section class="spot-main shell"><div class="spot-topline"><div><div class="eyebrow">You found a Spot</div><h1 class="spot-title" id="spotName">A shared space</h1><p id="spotIdLabel">Scan location QR to continue</p></div><a class="back-link" href="#home">← Home</a></div><div class="spot-layout"><section><article class="spot-panel"><div class="eyebrow">Location check-in</div><h2>Welcome to this Spot</h2><p>Join as a visitor to check in. Sign in if you’d also like to post a message or photo review.</p><div class="spot-occupancy"><strong id="spotOccupancy">—</strong><span id="spotCapacity">Loading occupancy</span></div><button id="joinSpotButton" class="button spot-join" type="button">Join the Spot <span class="arrow">↗</span></button><button id="leaveSpotButton" class="button button-outline spot-join hidden" type="button">Leave the Spot</button><p class="guest-note">You can join as a guest or sign in with your account.</p><div id="joinStatus" class="spot-status" role="status" aria-live="polite"></div></article><article class="spot-panel" id="countPanel" style="margin-top:18px">
+    <section class="spot-main shell"><div class="spot-topline"><div><div class="eyebrow">You found a Spot</div><h1 class="spot-title" id="spotName">A shared space</h1><p id="spotIdLabel">Scan location QR to continue</p></div><a class="back-link" href="#home">← Home</a></div><div class="spot-layout"><section><article class="spot-panel"><div class="eyebrow">Location check-in</div><h2>Welcome to this Spot</h2><p>Join as a visitor to check in. Sign in if you’d also like to post a message or photo review.</p><div class="spot-occupancy"><strong id="spotOccupancy">—</strong><span id="spotCapacity">Loading occupancy</span></div><button id="joinSpotButton" class="button spot-join" type="button">Join the Spot <span class="arrow">↗</span></button><button id="leaveSpotButton" class="button button-outline spot-join hidden" type="button">Leave the Spot</button><p class="guest-note">You can join as a guest or sign in with your account.</p><div id="joinStatus" class="spot-status" role="status" aria-live="polite"></div></article>
+      <article class="spot-panel" id="countPanel" style="margin-top:18px">
   <div class="eyebrow">Headcount</div>
   <h2>Count people in a photo</h2>
-  <p>Choose a photo of the room. The count is done on your device and the photo is not uploaded.</p>
+  <p>Choose a photo of the room, then submit it. The count is done on your device and the photo is not uploaded.</p>
   <input id="countImage" type="file" accept="image/*">
   <img id="countPreview" alt="" class="hidden" style="max-width:100%;border-radius:10px;margin-top:12px">
+  <button id="countSubmit" class="button" type="button" style="margin-top:12px" onclick="submitCountImage()">Count people <span class="arrow">↗</span></button>
   <div id="countResult" class="spot-status" role="status" aria-live="polite"></div>
-</article><div id="reviewGate" class="spot-auth-cta">Want to leave a message or photo review? <a href="#login">Sign in or create an account</a>.</div><form id="postForm" class="spot-composer hidden"><div class="eyebrow">Your experience</div><h2>Share a review</h2><p>Write a note or add a photo from this Spot.</p><textarea id="postText" maxlength="2000" placeholder="What would you like others to know about this Spot?"></textarea><input id="postImage" type="file" accept="image/jpeg,image/png,image/gif,image/webp"><button class="button" type="submit">Post to this Spot <span class="arrow">↗</span></button><p id="postStatus" class="form-message" role="status" aria-live="polite"></p><p class="spot-api-note">Photos must be JPEG, PNG, GIF or WebP, up to 2 MB.</p></form></section><section class="spot-panel"><div class="eyebrow">Community notes</div><h2>Reviews for this Spot</h2><p id="feedHint">Join the Spot to continue. Posts from other locations are kept separate in this view.</p><div id="spotFeed" class="spot-feed"></div></section></div></section>
+</article>
+<div id="reviewGate" class="spot-auth-cta">Want to leave a message or photo review? <a href="#login">Sign in or create an account</a>.</div><form id="postForm" class="spot-composer hidden"><div class="eyebrow">Your experience</div><h2>Share a review</h2><p>Write a note or add a photo from this Spot.</p><textarea id="postText" maxlength="2000" placeholder="What would you like others to know about this Spot?"></textarea><input id="postImage" type="file" accept="image/jpeg,image/png,image/gif,image/webp"><button class="button" type="submit">Post to this Spot <span class="arrow">↗</span></button><p id="postStatus" class="form-message" role="status" aria-live="polite"></p><p class="spot-api-note">Photos must be JPEG, PNG, GIF or WebP, up to 2 MB.</p></form></section><section class="spot-panel"><div class="eyebrow">Community notes</div><h2>Reviews for this Spot</h2><p id="feedHint">Join the Spot to continue. Posts from other locations are kept separate in this view.</p><div id="spotFeed" class="spot-feed"></div></section></div></section>
   </main>
   <main id="dashboardView" class="view dashboard-view" hidden>
     <header class="topbar shell"><a class="brand" href="#home" aria-label="spotTrack home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span><b>spot</b>Track</span></a><div class="logged-row"><span id="dashboardUserLabel" class="logged-badge"></span><a class="button button-outline" href="#home">Home</a><button id="dashboardLogout" class="plain-button" type="button">Log out</button></div></header>
@@ -102,6 +105,38 @@
     async function loadSpotPosts(){if(!spot)return;try{const data=await callApi('getPosts',null,{spotId:spot.id});const feed=$('spotFeed');feed.replaceChildren();const posts=data.posts||[];if(!posts.length){feed.textContent='No reviews for this Spot yet. Be the first to share one.';return}posts.forEach(post=>{const card=document.createElement('article');card.className='spot-post';const meta=document.createElement('div');meta.className='spot-post-meta';meta.textContent=(post.displayName||post.author||'Visitor')+' · '+new Date(post.createdAt).toLocaleString();card.append(meta);if(post.text){const text=document.createElement('div');text.className='spot-post-text';text.textContent=post.text;card.append(text)}if(post.imageUrl){const image=document.createElement('img');image.src=post.imageUrl;image.alt='Photo review for '+spot.name;card.append(image)}feed.append(card)})}catch(error){$('spotFeed').textContent='Could not load reviews: '+error.message}}
     $('postForm').addEventListener('submit',async event=>{event.preventDefault();if(!currentUser||!spot)return;const text=$('postText').value.trim(),file=$('postImage').files[0];if(!text&&!file){setPostStatus('Write a message or choose a photo first.',true);return}const button=$('postForm').querySelector('button[type=submit]');button.disabled=true;setPostStatus('Posting…');try{let imageUrl=null;if(file){const base64=await readImage(file);const uploaded=await callApi('uploadImage',{purpose:'post',contentType:file.type,data:base64});imageUrl=uploaded.url}await callApi('createPost',{spotId:spot.id,text,imageUrl});$('postText').value='';$('postImage').value='';setPostStatus('Review posted for '+spot.name+'.');await loadSpotPosts()}catch(error){setPostStatus('Could not post review: '+error.message,true)}finally{button.disabled=false}});
     window.addEventListener('hashchange',route);currentUser=loadSavedUser();syncHomeAccount();if(spot&&sessionStorage.getItem('spotVisitId:'+spot.id)){$('joinStatus').textContent='You are checked in at '+spot.name+'.';$('feedHint').textContent=currentUser?'Share a message or photo review for this Spot.':'You joined as a guest. Sign in to post a review.'}setAuthMode('login');route();
+    
+    //Code to count people in an image
+    let cocoModel = null;
+
+    async function countPeople(imgElement) {
+    if (!cocoModel) cocoModel = await cocoSsd.load();
+        const predictions = await cocoModel.detect(imgElement);
+        return predictions.filter(p => p.class === 'person' && p.score >= MIN_CONFIDENCE).length;
+    }
+    async function submitCountImage() {
+      const file = $('countImage').files[0];
+      if (!file){ 
+        result.textContent = 'Choose a photo first.'; 
+        return; 
+      }
+      if (!file.type.startsWith('image/')) { 
+        result.textContent = 'Choose an image file.'; 
+        return; 
+      }
+      const url = URL.createObjectURL(file);
+      try {
+        const img = new Image();   // lives only in memory, never added to the page
+        img.src = url;
+        await img.decode();
+        const count = await countPeople(img);
+        alert(count);
+      } 
+      catch (error) {
+        alert('Could not count people: ' + error.message);
+      }
+
+    }
   </script>
 </body>
 </html>
