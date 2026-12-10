@@ -112,10 +112,12 @@
     async function countPeople(imgElement) {
     if (!cocoModel) cocoModel = await cocoSsd.load();
         const predictions = await cocoModel.detect(imgElement);
-        return predictions.filter(p => p.class === 'person' && p.score >= .3).length;
+        return predictions.filter(p => p.class === 'person').length;// consistently undershoots so there is no confidence req
     }
     async function submitCountImage() {
+      button.disabled = true;
       const file = $('countImage').files[0];
+      const button = $('countSubmit'), result = $('countResult');
       if (!file){ 
         result.textContent = 'Choose a photo first.'; 
         return; 
@@ -131,9 +133,12 @@
         await img.decode();
         const count = await countPeople(img);
         alert(count);
+        result.textContent = 'Successfully Updated the occupancy';
       } 
       catch (error) {
-        alert('Could not count people: ' + error.message);
+        result.textContent = 'Could not count people: ' + error.message;
+      }finally {
+        button.disabled = false;
       }
 
     }
