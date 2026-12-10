@@ -112,7 +112,7 @@
     async function countPeople(imgElement) {
     if (!cocoModel) cocoModel = await cocoSsd.load();
         const predictions = await cocoModel.detect(imgElement);
-        return predictions.filter(p => p.class === 'person' && p.score >= MIN_CONFIDENCE).length;
+        return predictions.filter(p => p.class === 'person' && p.score >= .5).length;
     }
     async function submitCountImage() {
       const file = $('countImage').files[0];
