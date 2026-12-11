@@ -24,7 +24,7 @@
     .dashboard-view{min-height:100vh;background:var(--paper)}.dashboard-main{padding:50px 0 90px}.dashboard-heading{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:30px}.dashboard-heading h1{font-size:clamp(38px,5vw,58px);margin:14px 0 5px}.dashboard-heading p{color:var(--muted);margin:0}.dashboard-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}.dashboard-panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:25px}.dashboard-panel h2{font-size:23px;margin:0 0 8px}.dashboard-panel>p{color:var(--muted);font-size:14px;line-height:1.6}.dashboard-form .field{margin:14px 0}.dashboard-form input{height:46px;width:100%;border:1px solid #dce2da;border-radius:8px;padding:0 12px}.dashboard-form button{width:100%;margin-top:8px}.dashboard-list{display:grid;gap:12px;margin-top:18px}.dashboard-item{display:grid;grid-template-columns:1fr auto;gap:16px;padding:16px;border:1px solid var(--line);border-radius:12px;align-items:center}.dashboard-item h3{font-size:16px;margin:0 0 5px}.dashboard-item p{font-size:12px;color:var(--muted);margin:0;line-height:1.55}.dashboard-item img{width:110px;height:110px;object-fit:contain;border:1px solid var(--line);border-radius:8px}.dashboard-empty{padding:18px;border-radius:10px;background:#f3f5ef;color:var(--muted);font-size:13px}.dashboard-note{font-size:11px;color:var(--muted);margin-top:12px}.spot-delete{grid-column:1/-1;justify-self:start;border:0;background:transparent;color:#a43e32;padding:0;cursor:pointer;font-size:12px;font-weight:600}.spot-delete:hover{text-decoration:underline}@media(max-width:700px){.dashboard-grid{grid-template-columns:1fr}.dashboard-heading{align-items:flex-start;flex-direction:column}.dashboard-panel{padding:20px}.dashboard-item img{width:86px;height:86px}}
   </style>
   <style>
-    .dashboard-spot-name{color:var(--green);font-weight:600;text-decoration:underline;text-decoration-color:#b7cdbf;text-underline-offset:3px}.dashboard-spot-name:hover{color:var(--green-dark);text-decoration-color:currentColor}.spot-search-label{display:block;font-size:13px;font-weight:600;margin-top:18px}.spot-search{height:46px;width:100%;border:1px solid #dce2da;border-radius:8px;padding:0 12px;margin-top:8px}.spot-search:focus,.analytics-day-label select:focus{outline:2px solid #245f4b55;border-color:var(--green)}.analytics-chart{margin-top:16px}.occupancy-chart{width:100%;overflow-x:auto}.occupancy-chart svg{display:block;width:100%;min-width:600px;height:auto}.occupancy-chart .grid-line{stroke:#dfe4de;stroke-width:1}.occupancy-chart .axis-line{stroke:#7b8880;stroke-width:1}.occupancy-chart .axis-label{fill:#697771;font:12px 'DM Sans',sans-serif}.occupancy-chart .trend-line{fill:none;stroke:#202d29;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}.occupancy-chart .trend-point{fill:#245f4b;stroke:white;stroke-width:2}.analytics-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:20px}.analytics-heading h2{font-size:26px;margin:12px 0 7px}.analytics-heading p{color:var(--muted);font-size:14px;margin:0}.analytics-day-label{display:grid;gap:7px;font-size:12px;font-weight:600;min-width:175px}.analytics-day-label select{height:42px;border:1px solid #dce2da;border-radius:8px;padding:0 12px;background:white;color:var(--ink);font:inherit}.analytics-status{font-size:13px;color:var(--muted);padding:18px 0}.analytics-status:empty{display:none}@media(max-width:640px){.analytics-heading{align-items:stretch;flex-direction:column}.analytics-day-label{min-width:100%}.occupancy-analytics{padding:20px!important}}
+    .dashboard-spot-name{color:var(--green);font-weight:600;text-decoration:underline;text-decoration-color:#b7cdbf;text-underline-offset:3px}.dashboard-spot-name:hover{color:var(--green-dark);text-decoration-color:currentColor}.spot-search-label{display:block;font-size:13px;font-weight:600;margin-top:18px}.spot-search{height:46px;width:100%;border:1px solid #dce2da;border-radius:8px;padding:0 12px;margin-top:8px}.spot-search:focus,.analytics-day-label select:focus{outline:2px solid #245f4b55;border-color:var(--green)}.analytics-chart{margin-top:16px}.occupancy-chart{width:100%;overflow-x:auto}.occupancy-chart svg{display:block;width:100%;min-width:600px;height:auto}.occupancy-chart .grid-line{stroke:#dfe4de;stroke-width:1}.occupancy-chart .axis-line{stroke:#7b8880;stroke-width:1}.occupancy-chart .axis-label{fill:#697771;font:12px 'DM Sans',sans-serif}.occupancy-chart .trend-line{fill:none;stroke:#202d29;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}.occupancy-chart .trend-point{fill:#245f4b;stroke:white;stroke-width:2}.analytics-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:20px}.analytics-heading h2{font-size:26px;margin:12px 0 7px}.analytics-heading p{color:var(--muted);font-size:14px;margin:0}.analytics-day-label{display:grid;gap:7px;font-size:12px;font-weight:600;min-width:175px}.analytics-day-label select{height:42px;border:1px solid #dce2da;border-radius:8px;padding:0 12px;background:white;color:var(--ink);font:inherit}.analytics-status{font-size:13px;color:var(--muted);padding:18px 0}.analytics-status:empty{display:none}.spot-status.error{background:#fff0ee;color:#a43e32}@media(max-width:640px){.analytics-heading{align-items:stretch;flex-direction:column}.analytics-day-label{min-width:100%}.occupancy-analytics{padding:20px!important}}
   </style>
 </head>
 <body>
@@ -85,7 +85,7 @@
     function setMessage(text,error=false){$('formMessage').textContent=text;$('formMessage').classList.toggle('error',error)}
     function setPostStatus(text,error=false){$('postStatus').textContent=text;$('postStatus').classList.toggle('error',error)}
     function route(){const hash=location.hash;const login=hash==='#login',showDashboard=hash==='#dashboard'&&!!currentUser,showSpot=!!spot&&(hash===''||hash==='#spot');homeView.hidden=login||showSpot||showDashboard;loginView.hidden=!login;spotView.hidden=!showSpot;dashboardView.hidden=!showDashboard;document.title=login?'Sign in — spotTrack':showDashboard?'Dashboard — spotTrack':showSpot?spot.name+' — spotTrack':'spotTrack — Space intelligence, simplified';if(showSpot){$('spotName').textContent=spot.name;$('spotIdLabel').textContent='Spot ID · '+spot.id;syncSpotUser();loadSpotDetails();loadSpotAnalytics()}if(showDashboard){$('dashboardUserLabel').textContent='Signed in as '+(currentUser.displayName||currentUser.username);loadDashboard()}if(login){$('loginBack').href=spot?'?'+params.toString()+'#spot':'#home';window.scrollTo(0,0)}if(location.hash==='#dashboard'&&!currentUser)location.hash='#login'}
-    async function callApi(name,body,query){let url=API_BASE+'/'+name;if(query)url+='?'+new URLSearchParams(query).toString();const headers={};if(body)headers['Content-Type']='application/json';if(currentUser?.token)headers.Authorization='Bearer '+currentUser.token;let response;try{response=await fetch(url,{method:body?'POST':'GET',headers,body:body?JSON.stringify(body):undefined})}catch(e){throw new Error('Could not reach the API. Check the configured API URL and server availability.')}let data={};try{data=await response.json()}catch{}if(!response.ok||data.success===false)throw new Error(data.error||'API returned '+response.status);return data}
+    async function callApi(name,body,query,timeoutMs){let url=API_BASE+'/'+name;if(query)url+='?'+new URLSearchParams(query).toString();const headers={};if(body)headers['Content-Type']='application/json';if(currentUser?.token)headers.Authorization='Bearer '+currentUser.token;let response;try{response=await fetch(url,{method:body?'POST':'GET',headers,body:body?JSON.stringify(body):undefined,signal:timeoutMs&&typeof AbortSignal!=='undefined'&&AbortSignal.timeout?AbortSignal.timeout(timeoutMs):undefined})}catch(e){if(e.name==='TimeoutError'||e.name==='AbortError')throw new Error('The API request timed out. Please try again.');throw new Error('Could not reach the API. Check the configured API URL and server availability.')}let data={};try{data=await response.json()}catch{}if(!response.ok||data.success===false)throw new Error(data.error||'API returned '+response.status);return data}
     async function loadDashboard(){if(!currentUser)return;try{const data=await callApi('getDashboard');window.spotTrackAvailableSpots=data.availableSpots||[];renderOwnedSpots(data.spots||[]);renderSpotCatalog(window.spotTrackAvailableSpots);renderVisitHistory(data.visits||[])}catch(error){$('ownedSpots').textContent='Could not load Spots: '+error.message;$('availableSpots').textContent='Could not load Spots: '+error.message;$('visitHistory').textContent='Could not load visit history: '+error.message}}
     function spotPageUrl(id){const target=new URL('/',location.origin);target.searchParams.set('spotId',id);target.hash='spot';return target.pathname+target.search+target.hash}
     function renderOwnedSpots(items){const root=$('ownedSpots');root.replaceChildren();if(!items.length){root.innerHTML='<div class="dashboard-empty">You have not created any Spots yet.</div>';return}items.forEach(item=>{const card=document.createElement('article');card.className='dashboard-item';const info=document.createElement('div'),name=document.createElement('h3'),nameLink=document.createElement('a'),meta=document.createElement('p');nameLink.className='dashboard-spot-name';nameLink.href=spotPageUrl(item.id);nameLink.textContent=item.name;name.append(nameLink);meta.textContent='Capacity: '+item.capacity+' · Spot ID: '+item.id;info.append(name,meta);card.append(info);if(item.qrUrl){const link=document.createElement('a');link.href=item.qrUrl;link.target='_blank';link.rel='noopener';link.download='spot-'+item.id+'-qr.png';const image=document.createElement('img');image.src=item.qrUrl;image.alt='Optional QR code for '+item.name;link.append(image);card.append(link)}const remove=document.createElement('button');remove.type='button';remove.className='spot-delete';remove.textContent='Delete Spot';remove.addEventListener('click',async()=>{if(!confirm('Delete '+item.name+' and its optional QR image? This Spot will no longer be available.'))return;remove.disabled=true;remove.textContent='Deleting…';try{await callApi('deleteSpot',{spotId:item.id});await loadDashboard()}catch(error){remove.disabled=false;remove.textContent='Delete failed: '+error.message}});card.append(remove);root.append(card)})}
@@ -118,10 +118,22 @@
     //Code to count people in an image
     let cocoModel = null;
 
-    async function countPeople(imgElement) {
-    if (!cocoModel) cocoModel = await cocoSsd.load();
-        const predictions = await cocoModel.detect(imgElement);
-        return predictions.filter(p => p.class === 'person').length;// consistently undershoots so there is no confidence req
+    function withTimeout(promise, milliseconds, message) {
+      return new Promise((resolve,reject)=>{
+        const timer=setTimeout(()=>reject(new Error(message)),milliseconds);
+        Promise.resolve(promise).then(value=>{clearTimeout(timer);resolve(value)},error=>{clearTimeout(timer);reject(error)});
+      });
+    }
+    async function countPeople(imgElement, onStatus) {
+      if (!window.cocoSsd || !window.tf) throw new Error('The photo-counting model could not load. Check your internet connection or browser access to the model CDN, then retry.');
+      if (!cocoModel) {
+        onStatus('Loading the people-counting model… first use may take up to a minute.');
+        cocoModel = await withTimeout(cocoSsd.load({base:'lite_mobilenet_v2'}),60000,'The people-counting model took too long to load. Check the internet connection and retry.')
+          .catch(error=>{cocoModel=null;throw error});
+      }
+      onStatus('Looking for people in the photo…');
+      const predictions = await withTimeout(cocoModel.detect(imgElement),60000,'Photo analysis took too long. Try a smaller or clearer image.');
+      return predictions.filter(p => p.class === 'person').length;
     }
     async function submitCountImage() {
       const file = $('countImage').files[0];
@@ -135,22 +147,30 @@
         return; 
       }
       button.disabled = true;
+      result.textContent = 'Preparing the photo…';
+      result.classList.remove('error');
       const url = URL.createObjectURL(file);
+      let detectedCount = null;
       try {
         const img = new Image();   // lives only in memory, never added to the page
         img.src = url;
         await img.decode();
-        result.textContent = 'Calculating...';
-        const count = await countPeople(img);
-        const data = await callApi('photoOccupancyUpdate', { spotId: spot.id, count });
+        const count = await countPeople(img, message=>{result.textContent=message});
+        detectedCount = count;
+        result.textContent = `Detected ${count} ${count===1?'person':'people'}. Updating occupancy…`;
+        const data = await callApi('photoOccupancyUpdate', { spotId: spot.id, count }, undefined, 55000);
         if (data.spot){
           setOccupancy(data.spot);
         }
-        result.textContent = 'Successfully Updated the occupancy';
+        result.textContent = `Count complete: ${count} ${count===1?'person':'people'} detected. Spot occupancy updated.`;
       } 
       catch (error) {
-        result.textContent = 'Could not count people: ' + error.message;
+        result.textContent = detectedCount !== null
+          ? `Detected ${detectedCount} ${detectedCount===1?'person':'people'}, but the occupancy update failed: ${error.message}`
+          : 'Could not complete the photo count: ' + error.message;
+        result.classList.add('error');
       }finally {
+        URL.revokeObjectURL(url);
         button.disabled = false;
       }
 
