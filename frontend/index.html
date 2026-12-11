@@ -131,6 +131,7 @@
         const img = new Image();   // lives only in memory, never added to the page
         img.src = url;
         await img.decode();
+        result.textContent = 'Calculating...';
         const count = await countPeople(img);
         const data = await callApi('photoOccupancyUpdate', { spotId: spot.id, count });
         if (data.spot){
