@@ -32,13 +32,18 @@ app.http("getVisits", {
 
       const to = new Date();
       const from = new Date(to.getTime() - WINDOW_DAYS * 24 * 3600000);
-      const spotVisits = await getSpotVisitsInRange(visits, spot.id, from, to);
+      const savedVisits = await getSpotVisitsInRange(visits, spot.id, from, to);
+      // Treat a visit that is still active as ongoing through the end of this analytics window.
+      const spotVisits = savedVisits.map((visit) => ({
+        ...visit,
+        checkedOutAt: visit.checkedOutAt || to.toISOString(),
+      }));
 
       const occupancy = averageOccupancyByHour(spotVisits, {
         timeZone, from, to, openHour, closeHour,
       });
 
-      return response(200, { success: true, timeZone, openHour, closeHour, occupancy });
+      return response(200, { success: true, timeZone, openHour, closeHour, windowDays: WINDOW_DAYS, occupancy });
     } catch (error) {
       return errorResponse(error, context);
     }

@@ -67,7 +67,7 @@ function averageByHour(slots, { timeZone = "America/New_York", from, to, openHou
     for (let h = openHour; h < closeHour; h++) {
       const n = occurrences[d][h];
       const avg = n ? slots[d][h] / n : 0;
-      hours.push({ hour: h, occupancy: Math.ceil(avg - 1e-9) });
+      hours.push({ hour: h, occupancy: Math.round(avg * 10) / 10 });
     }
     return { day, hours };
   });
@@ -78,10 +78,62 @@ function averageOccupancyByHour(
   visits,
   { timeZone = "America/New_York", from, to, openHour = 0, closeHour = 24 } = {}
 ) {
-  const opts = { timeZone, from, to, openHour, closeHour };
-  const byDay = groupVisitsByDay(visits, timeZone);
-  const byHour = groupVisitsByHour(byDay, opts);
-  return averageByHour(byHour, opts);
+  const start = new Date(from).getTime();
+  const end = new Date(to).getTime();
+  const slotOf = makeSlotOf(timeZone);
+  const minuteFmt = new Intl.DateTimeFormat("en-US", {
+    timeZone, minute: "2-digit", second: "2-digit", hourCycle: "h23",
+  });
+  const observedMs = Array.from({ length: 7 }, () => new Array(24).fill(0));
+  const occupiedMs = Array.from({ length: 7 }, () => new Array(24).fill(0));
+  const events = [];
+
+  for (const visit of visits) {
+    const visitStart = new Date(visit.checkedInAt).getTime();
+    const visitEnd = new Date(visit.checkedOutAt).getTime();
+    if (!Number.isFinite(visitStart) || !Number.isFinite(visitEnd)) continue;
+    const clippedStart = Math.max(start, visitStart);
+    const clippedEnd = Math.min(end, visitEnd);
+    if (clippedEnd <= clippedStart) continue;
+    events.push({ time: clippedStart, change: 1 }, { time: clippedEnd, change: -1 });
+  }
+  events.sort((a, b) => a.time - b.time || a.change - b.change);
+
+  let current = start;
+  let active = 0;
+  let eventIndex = 0;
+  while (current < end) {
+    while (eventIndex < events.length && events[eventIndex].time <= current) {
+      active += events[eventIndex].change;
+      eventIndex++;
+    }
+
+    const parts = minuteFmt.formatToParts(new Date(current));
+    const minute = Number(parts.find((part) => part.type === "minute").value);
+    const second = Number(parts.find((part) => part.type === "second").value);
+    const msIntoMinute = ((current % 1000) + 1000) % 1000;
+    const toNextHour = (60 - minute) * 60000 - second * 1000 - msIntoMinute;
+    const localHourBoundary = current + (toNextHour > 0 ? toNextHour : 3600000);
+    const nextEvent = eventIndex < events.length ? events[eventIndex].time : end;
+    const next = Math.min(end, localHourBoundary, nextEvent);
+    if (next <= current) break;
+
+    const [day, hour] = slotOf(current);
+    const duration = next - current;
+    observedMs[day][hour] += duration;
+    occupiedMs[day][hour] += active * duration;
+    current = next;
+  }
+
+  return DAY_SHORT.map((day, dayIndex) => ({
+    day,
+    hours: Array.from({ length: closeHour - openHour }, (_, offset) => {
+      const hour = openHour + offset;
+      const observed = observedMs[dayIndex][hour];
+      const average = observed ? occupiedMs[dayIndex][hour] / observed : 0;
+      return { hour, occupancy: Math.round(average * 10) / 10 };
+    }),
+  }));
 }
 
 module.exports = { averageOccupancyByHour, getVisitDays, groupVisitsByDay, groupVisitsByHour, averageByHour };

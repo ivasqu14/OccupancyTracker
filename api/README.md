@@ -8,6 +8,7 @@ Node.js 22 Azure Functions API for the SpotTrack front end. Deploy this folder t
 - `POST /api/createSpot`: signed-in users create their own Spot; administrators can still create Spots with `x-admin-key`. Generates and stores its permanent QR image.
 - `POST /api/deleteSpot`: delete a Spot you created and its QR image.
 - `GET /api/getDashboard`: signed-in user's visit history and owned Spots.
+- `GET /api/getVisits?spotId=<id>`: average occupancy by hour for each weekday, based on the previous 90 days.
 - `POST /api/joinSpot`: check in a user (bearer token) or guest UUID.
 - `POST /api/leaveSpot`: check out by visit ID.
 - `POST /api/register`: create an account.
@@ -29,7 +30,7 @@ Configure these in Azure Function App settings (or in a private local `local.set
 - `JWT_SECRET` (random, at least 32 characters)
 - `ADMIN_API_KEY` (random, at least 32 characters)
 
-The code creates database `spottrack` and its containers the first time they are needed. `images` holds public review photos and `spot-qrs` holds public QR PNGs. Only people with a Spot's QR image URL can retrieve that image, but its generated contents route to that Spot. The container must allow Blob anonymous access, as must the storage account. Set `SPOTTRACK_WEB_BASE_URL` so generated QR codes encode the correct production site URL.
+The code creates database `spottrack` and its containers the first time they are needed. `images` holds public review photos and `spot-qrs` holds optional public QR PNGs. Anyone with a QR image URL can retrieve it, and its contents link to that Spot; users can also find and open Spots from the dashboard without a QR code. The container must allow Blob anonymous access, as must the storage account. Set `SPOTTRACK_WEB_BASE_URL` so QR images encode the correct production site URL.
 
 ## Local development
 

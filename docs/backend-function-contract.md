@@ -10,6 +10,7 @@ The `api/` folder contains the deployable Node.js Azure Functions app. It uses t
 | `createSpot` | POST | `/api/createSpot` | Signed-in users create their own location; administrators can also use `x-admin-key`. Generates and stores a permanent QR PNG. |
 | `deleteSpot` | POST | `/api/deleteSpot` | Delete a Spot owned by the signed-in user and delete its QR PNG. |
 | `getDashboard` | GET | `/api/getDashboard` | Return the signed-in user's visit history and Spots they created. |
+| `getVisits` | GET | `/api/getVisits?spotId=<id>` | Return average occupancy by hour for all seven weekdays over the previous 90 days. |
 | `joinSpot` | POST | `/api/joinSpot` | Check in a signed-in user or guest. Repeated active joins are idempotent. |
 | `leaveSpot` | POST | `/api/leaveSpot` | Check a visitor out by `visitId`. |
 | `register` | POST | `/api/register` | Create a user with a salted scrypt password hash. |
@@ -23,7 +24,8 @@ The `api/` folder contains the deployable Node.js Azure Functions app. It uses t
 - `createSpot` as a signed-in user: `{ "name": "Campus Gym", "capacity": 80 }` plus bearer token. The API generates a unique `spotId` and QR image URL.
 - `createSpot` as admin: `{ "id": "campus-gym", "name": "Campus Gym", "capacity": 80 }` plus `x-admin-key`.
 - `deleteSpot`: `{ "spotId": "campus-gym" }` plus bearer token; only the creator can delete it. Its QR blob is removed with it.
-- `getDashboard`: bearer token; returns `{ visits: [...], spots: [...] }` scoped to the authenticated account.
+- `getDashboard`: bearer token; returns `{ visits: [...], spots: [...], availableSpots: [...] }`. Visit history and owned Spots are scoped to the authenticated account; `availableSpots` lists locations for the dashboard search.
+- `getVisits`: `{ occupancy: [{ day: "Sun", hours: [{ hour: 0, occupancy: 1.4 }, ...] }, ...] }`; `occupancy` values are average people present rounded to one decimal place.
 - `joinSpot` as guest: `{ "spotId": "campus-gym", "guestId": "<random browser UUID>" }`
 - `joinSpot` as a user: `{ "spotId": "campus-gym" }` plus `Authorization: Bearer <token>`
 - `leaveSpot` as guest: `{ "spotId": "campus-gym", "visitId": "<visit id>", "guestId": "<same UUID>" }`
@@ -59,13 +61,13 @@ Set the Function App CORS allowed origin to the exact HTTPS origin of the deploy
 
 When a signed-in user creates a Spot, the API generates a 500px QR PNG, uploads it to `spot-qrs/spot-<spotId>.png`, and returns the stable image URL (`qrUrl`) and target website URL (`qrTargetUrl`). The destination origin comes from `SPOTTRACK_WEB_BASE_URL`; set it to the final HTTPS domain before creating Spots. QR images can be fetched again from the dashboard and printed. Persistent PNG storage is useful here because users can retrieve the same image later; the files are small. If you change your website domain, regenerate the QR images so they encode the new URL.
 
-The QR code points to the deployed web app, for example:
+QR codes are optional shortcuts; users can also find Spots in the authenticated dashboard and open the Spot page directly. When used, the QR points to the deployed web app, for example:
 
 ```text
 https://spottrack.example.com/?spotId=campus-gym&spotName=Campus%20Gym
 ```
 
-The API uses `spotId` as the stable identifier; the name in the URL is only a fallback while the API loads the saved spot. Guest IDs are random browser UUIDs, not names or email addresses. The API records check-in/check-out timestamps in `visits` and calculates active occupancy for the spot.
+The dashboard returns a searchable list of saved Spots. Spot names link to `/?spotId=<id>#spot`, so users can return without scanning a code. The API uses `spotId` as the stable identifier; the name in the URL is only a fallback while the API loads the saved spot. Guest IDs are random browser UUIDs, not names or email addresses. The API records check-in/check-out timestamps in `visits` and calculates active occupancy for the spot. The `getVisits` analytics route includes completed visits and ongoing visits in its 90-day time-weighted averages.
 
 `joinSpot` checks existing visits before adding a new visit and rejects joins when full. These checks are not a transactional lock across multiple simultaneous requests; for a class prototype this is usually acceptable, but strict capacity enforcement needs an atomic reservation design.
 

@@ -9,11 +9,11 @@ async function getSpot(spots, spotId) {
     ({ resource } = await spots.item(id, id).read());
   } catch (error) {
     if (error.code === 404 || error.statusCode === 404) {
-      throw new HttpError(404, "Spot not found. Check the QR code or ask a manager to create this Spot.");
+      throw new HttpError(404, "Spot not found. Check the Spot ID or ask a manager to create this Spot.");
     }
     throw error;
   }
-  if (!resource) throw new HttpError(404, "Spot not found. Check the QR code or ask a manager to create this Spot.");
+  if (!resource) throw new HttpError(404, "Spot not found. Check the Spot ID or ask a manager to create this Spot.");
   return resource;
 }
 
@@ -74,10 +74,8 @@ async function getSpotVisitsInRange(visits, spotId, from, to) {
       query: `SELECT c.id, c.spotId, c.checkedInAt, c.checkedOutAt
               FROM c
               WHERE c.spotId = @spotId
-                AND IS_DEFINED(c.checkedOutAt)
-                AND NOT IS_NULL(c.checkedOutAt)
                 AND c.checkedInAt < @to
-                AND c.checkedOutAt > @from
+                AND (NOT IS_DEFINED(c.checkedOutAt) OR IS_NULL(c.checkedOutAt) OR c.checkedOutAt > @from)
               ORDER BY c.checkedInAt DESC`,
       parameters: [
         { name: "@spotId", value: id },

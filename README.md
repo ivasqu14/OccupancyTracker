@@ -19,9 +19,9 @@ Set `CosmosDBConnection` in the Function App. On first request, the API creates 
 
 Yes, user photos need Blob Storage. Set `StorageConnection` in the Function App. The API creates an `images` container with blob-level anonymous read access when the first photo is uploaded. For Azure accounts that block public blob access, create the container and enable anonymous blob reads at the storage-account level first. The prototype returns public image URLs, so only upload photos intended to be public; use private blobs and SAS URLs if posts need access control.
 
-## Create locations and QR codes
+## Find locations and optional QR codes
 
-Before a QR code can be used, create its spot record. Set the Function App base URL and admin key in your shell, then send a POST directly to the Function App (do not put the admin key in the website or repository):
+Signed-in users can create, find, and reopen Spots from the dashboard. Spot names link directly to their Spot pages, and the dashboard includes a name search across all Spots. QR codes remain optional shortcuts. For initial seeded locations, an administrator can still create a Spot through the API (do not put the admin key in the website or repository):
 
 ```sh
 export SPOTTRACK_API_BASE="https://<function-app>.azurewebsites.net/api"
@@ -33,7 +33,7 @@ curl -X POST "$SPOTTRACK_API_BASE/createSpot" \
   -d '{"id":"campus-gym","name":"Campus Gym","capacity":80}'
 ```
 
-Generate a QR code pointing to the HTTPS Web App:
+The QR image, if used, points to the HTTPS Web App:
 
 ```text
 https://your-site.azurewebsites.net/?spotId=campus-gym

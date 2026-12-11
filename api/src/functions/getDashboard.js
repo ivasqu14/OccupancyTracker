@@ -9,7 +9,7 @@ app.http("getDashboard", {
     try {
       const user = requireUser(request);
       const { visits, spots } = await getContainers();
-      const [visitResult, spotResult] = await Promise.all([
+      const [visitResult, spotResult, allSpotsResult] = await Promise.all([
         visits.items.query({
           query: "SELECT TOP 100 * FROM c WHERE c.userId = @userId ORDER BY c.checkedInAt DESC",
           parameters: [{ name: "@userId", value: user.sub }],
@@ -17,6 +17,9 @@ app.http("getDashboard", {
         spots.items.query({
           query: "SELECT * FROM c WHERE c.createdByUserId = @userId",
           parameters: [{ name: "@userId", value: user.sub }],
+        }).fetchAll(),
+        spots.items.query({
+          query: "SELECT c.id, c.name, c.capacity FROM c",
         }).fetchAll(),
       ]);
 
@@ -38,7 +41,8 @@ app.http("getDashboard", {
         }
       }));
       const ownedSpots = (spotResult.resources || []).map(({ id, name, capacity, createdAt, qrUrl, qrTargetUrl }) => ({ id, name, capacity, createdAt, qrUrl, qrTargetUrl }));
-      return response(200, { success: true, visits: visitsWithSpot, spots: ownedSpots });
+      const availableSpots = (allSpotsResult.resources || []).map(({ id, name, capacity }) => ({ id, name, capacity }));
+      return response(200, { success: true, visits: visitsWithSpot, spots: ownedSpots, availableSpots });
     } catch (error) {
       return errorResponse(error, context);
     }
