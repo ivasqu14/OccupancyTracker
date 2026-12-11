@@ -132,7 +132,10 @@
         img.src = url;
         await img.decode();
         const count = await countPeople(img);
-        alert(count);
+        const data = await callApi('photoOccupancyUpdate', { spotId: spot.id, count });
+        if (data.spot){
+          setOccupancy(data.spot);
+        }
         result.textContent = 'Successfully Updated the occupancy';
       } 
       catch (error) {

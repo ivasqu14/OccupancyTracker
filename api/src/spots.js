@@ -18,7 +18,7 @@ async function getSpot(spots, spotId) {
 
 async function getOccupancy(visits, spotId) {
   const { resources } = await visits.items.query({
-    query: "SELECT VALUE COUNT(1) FROM c WHERE c.spotId = @spotId AND IS_NULL(c.checkedOutAt)",
+    query: "SELECT VALUE COUNT(1) FROM c WHERE c.spotId = @spotId AND (IS_NULL(c.checkedOutAt) OR c.checkedOutAt > @now)",
     parameters: [{ name: "@spotId", value: spotId }],
   }, { partitionKey: spotId }).fetchAll();
   return Number(resources[0] || 0);
@@ -87,4 +87,32 @@ async function getSpotVisitsInRange(visits, spotId, from, to) {
   return resources;
 }
 
-module.exports = { getSpot, getOccupancy, findActiveVisit, getSpotSummary, getSpotVisits, getSpotVisitsInRange };
+async function createGuestVisit(visits, spotId, guestId, durationMs) {
+  const now = Date.now();
+  const visit = {
+    id: `visit_${crypto.randomUUID()}`,
+    spotId,
+    visitorKey: "guest:" + guestId,
+    userId: null,
+    username: null,
+    guestId,
+    checkedInAt: new Date(now).toISOString(),
+    checkedOutAt: new Date(now + durationMs).toISOString(), // check out is 1 hour after check in
+    source: "photo",
+  };
+  await visits.items.create(visit);
+  return visit;
+}
+
+async function raiseOccupancyTo(visits, spotId, targetCount, durationMs) {
+  const before = await getOccupancy(visits, spotId);
+  const toAdd = Math.max(0, targetCount - before);
+  await Promise.all(
+    Array.from({ length: toAdd }, () =>
+      createGuestVisit(visits, spotId, crypto.randomUUID(), durationMs)
+    )
+  );
+  return { before, added: toAdd, after: before + toAdd };
+}
+
+module.exports = { getSpot, getOccupancy, findActiveVisit, getSpotSummary, getSpotVisits, getSpotVisitsInRange, createGuestVisit, raiseOccupancyTo,};
