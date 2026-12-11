@@ -5,6 +5,7 @@ const { readJson } = require("../http");
 const { getSpot, getSpotSummary, raiseOccupancyTo } = require("../spots");
 
 const GUEST_VISIT_MS = 60 * 60 * 1000;
+const max_update = 200;
 
 app.http("photoOccupancyUpdate", {
   methods: ["POST"],
@@ -13,8 +14,8 @@ app.http("photoOccupancyUpdate", {
     try {
       const body = await readJson(request);
       const count = body.count;
-      if (!Number.isInteger(count) || count < 0) {
-        throw new HttpError(400, `count must be a whole number above 0.`);
+      if (!Number.isInteger(count) || count < 0 || count>max_update) {
+        throw new HttpError(400, `count must be a whole number between 0 and ${max_update}.`);
       }
 
       const { spots, visits } = await getContainers();

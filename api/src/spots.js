@@ -1,3 +1,4 @@
+const crypto = require("crypto");
 const { HttpError } = require("./auth");
 
 async function getSpot(spots, spotId) {
@@ -19,7 +20,8 @@ async function getSpot(spots, spotId) {
 async function getOccupancy(visits, spotId) {
   const { resources } = await visits.items.query({
     query: "SELECT VALUE COUNT(1) FROM c WHERE c.spotId = @spotId AND (IS_NULL(c.checkedOutAt) OR c.checkedOutAt > @now)",
-    parameters: [{ name: "@spotId", value: spotId }],
+    parameters: [{ name: "@spotId", value: spotId },
+      { name: "@now", value: new Date().toISOString() },],
   }, { partitionKey: spotId }).fetchAll();
   return Number(resources[0] || 0);
 }
