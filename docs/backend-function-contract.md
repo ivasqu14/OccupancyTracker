@@ -18,6 +18,8 @@ The `api/` folder contains the deployable Node.js Azure Functions app. It uses t
 | `getPosts` | GET | `/api/getPosts?spotId=<id>` | Return reviews for one spot only. |
 | `createPost` | POST | `/api/createPost` | Create a message or photo review for a spot; requires sign-in. |
 | `uploadImage` | POST | `/api/uploadImage` | Upload a JPEG, PNG, GIF or WebP post photo, up to 2 MB; requires sign-in. |
+| `photoOccupancyUpdate` | POST | `/api/photoOccupancyUpdate` | Update occupancy from a browser-detected photo count by adding synthetic visit records. |
+| `syncVisits` | Cosmos DB trigger | Change feed on `spottrack/visits` | Asynchronously replicate visit records to Azure SQL using the Function App managed identity. |
 
 ### Request shapes
 
@@ -48,10 +50,12 @@ Add these Function App settings. Do not put real values in `local.settings.examp
 | `CosmosDBConnection` | Cosmos DB account connection string. |
 | `StorageConnection` | Storage account connection string for post photos. |
 | `SPOTTRACK_WEB_BASE_URL` | Public HTTPS website origin used to build the destination URL encoded in QR images, such as `https://spottrack.example.com` (no trailing slash). |
+| `SQL_SERVER` | Azure SQL logical server hostname used by `syncVisits`, such as `myserver.database.windows.net`. |
+| `SQL_DATABASE` | Azure SQL database name containing the reporting schema. |
 | `JWT_SECRET` | Random secret, at least 32 characters, used to sign login tokens. |
 | `ADMIN_API_KEY` | Random secret, at least 32 characters, used to create spots. |
 
-The API creates the Cosmos DB database `spottrack` and containers `users` (`/username`), `spots` (`/id`), `visits` (`/spotId`) and `posts` (`/spotId`) on first use. The first `createSpot` request creates a QR-addressable spot.
+The API creates the Cosmos DB database `spottrack` and containers `users` (`/username`), `spots` (`/id`), `visits` (`/spotId`) and `posts` (`/spotId`) on first use. The first `createSpot` request creates a QR-addressable Spot. The `syncVisits` trigger also creates/uses a `sql-sync-leases` container to track change-feed progress. Cosmos DB is the operational source of truth; Azure SQL receives an asynchronous reporting copy. Run `sqldatabase/schema.sql` manually against SQL before enabling that sync, and grant the Function App managed identity permission to write its `Locations` and `Visits` tables.
 
 The image helper creates a Blob Storage container named `images` with blob-level anonymous read access. The QR helper creates a separate `spot-qrs` container with blob-level anonymous read access. Azure Storage also needs account-level anonymous blob access enabled. Anyone with a URL can read an image in either public container; don't use these containers for private or sensitive content. Deleting a Spot through the dashboard removes that Spot's QR blob. If your account policy forbids anonymous access, use private blobs and short-lived SAS URLs instead.
 
@@ -75,4 +79,4 @@ The dashboard returns a searchable list of saved Spots. Spot names link to `/?sp
 
 Deploy `api/` to the Function App and `frontend/` to the HTTPS Node Web App as separate GitHub Actions jobs, keeping their deployment roots separate. Set `SPOTTRACK_API_BASE` on the Web App to the Function App URL ending in `/api`, for example `https://<function-app>.azurewebsites.net/api`. The same-origin proxy in `frontend/server.js` forwards only the Functions used by the app.
 
-After deployment, set `SPOTTRACK_WEB_BASE_URL` in the Function App and deploy the API. Signed-in users can create and delete their own Spots from the dashboard. The legacy admin-key path remains available for seeded Spots; never put the admin key in browser code or source control.
+After deployment, set the required Function App settings including `SPOTTRACK_WEB_BASE_URL`, deploy the API, and configure the SQL schema and managed-identity access if using SQL synchronization. Signed-in users can create and delete their own Spots from the dashboard. The legacy admin-key path remains available for seeded Spots; never put the admin key in browser code or source control. The repository’s GitHub Actions deploy code only; they do not apply App Service settings or SQL schema changes.
